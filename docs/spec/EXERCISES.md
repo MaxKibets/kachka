@@ -7,10 +7,10 @@
 ## 1. Overview
 
 The exercise catalog backs every place the user attaches an exercise to a workout: picking one
-while building a workout (BUILDER.md), and creating a custom exercise when the catalog doesn't
-have what they need. The catalog has two layers — a bundled system seed catalog plus exercises
-the user creates (§2) — and both layers share one entity shape (§4), so builder, history, and
-logging code never need to special-case one over the other.
+while adding it to a workout (IN_WORKOUT.md), and creating a custom exercise when the catalog
+doesn't have what they need. The catalog has two layers — a bundled system seed catalog plus
+exercises the user creates (§2) — and both layers share one entity shape (§4), so the
+in-workout screen, history, and logging code never need to special-case one over the other.
 
 ## 2. Two-layer catalog
 
@@ -96,7 +96,7 @@ currently chosen unit.
 Aliases and fuzzy search are required — users search by short forms, local-language names, and
 slang ("bench", "BP", "жим лежачи"). A single canonical name per exercise makes the picker
 unusable in practice. Search excludes archived (§9) and `deprecated` (§10) exercises by default.
-Picker layout and interaction live in BUILDER.md; this zone covers only the entity fields
+Picker layout and interaction live in IN_WORKOUT.md; this zone covers only the entity fields
 (`name`, `aliases[]`, §4) search matches against, and the create-bridge rules in §7.
 
 ## 7. Search → create bridge
@@ -120,7 +120,7 @@ Pressing Create runs the duplicate check from §8 before the new exercise is sav
 
 A custom exercise is a regular Exercise record (§4) with `source: user` — it carries the same
 fields as a seed exercise and participates in search, aliases, and the muscle map identically.
-The creation entry point and form live in BUILDER.md; this zone covers only the resulting entity,
+The creation entry point and form live in IN_WORKOUT.md; this zone covers only the resulting entity,
 its validation, and its catalog behavior.
 
 **Required at creation:** `name`; `loggingType` (§5) — preselected `weight_reps`, chosen
@@ -242,10 +242,10 @@ docs/OPEN_QUESTIONS.md).
 
 ## 14. Localization
 
-Exercise names are translated in-house — an LLM pass plus native-speaker review — rather than
+v1 ships English and Ukrainian (TODAY.md §7). Seed exercise names are authored in English and
+translated into Ukrainian in-house — an LLM pass plus native-speaker review — rather than
 reusing wger's community translations, which are uneven and fall back to English for many
-languages. The target language list hasn't been decided yet (tracked in
-docs/OPEN_QUESTIONS.md).
+languages.
 
 ## Deferred to v2
 
