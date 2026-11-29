@@ -5,6 +5,12 @@ claude.ai/design project **"Kachka Design System"** (projectId
 `85018260-893e-4648-b4f0-72cb209ac0c7`). Repo docs never duplicate its content — this file
 is the pointer and the contract, not a copy.
 
+Screen-composition mockups — full flows assembled from that library's components, one file per
+zone (e.g. `Today Screen.dc.html`) — live in a separate claude.ai/design project, **"Kachka"**
+(projectId `1cfe4dee-5f88-4c06-85da-827b01a89826`), which imports the design system project's
+components. Zone files cite screen states, copy, and layout from there; the naming contract
+below still refers to the component library project.
+
 ## Division of authority
 
 - **Behavior** — `docs/spec/` wins: flows, screen structure, rules.
