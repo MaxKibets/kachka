@@ -20,7 +20,15 @@ without opening the file.
   pointing at the doc that covers the topic when one exists.
 - [DESIGN.md](DESIGN.md) — pointer to the visual system's external source of truth and
   the contract for how it crosses into spec and code.
+- [EXERCISE_SOURCING.md](EXERCISE_SOURCING.md) — where the seed exercise catalog's data comes
+  from and the licensing decisions behind it.
 
 ## `docs/spec/`
 
 - [_pattern.md](spec/_pattern.md) — the pattern every spec file follows.
+- [FOUNDATIONS.md](spec/FOUNDATIONS.md) — app-wide settings and shared entities that no single
+  screen zone owns.
+- [TODAY.md](spec/TODAY.md) — the Today tab: starting a workout and handling one already in
+  progress.
+- [EXERCISES.md](spec/EXERCISES.md) — the exercise catalog: the movements available for
+  logging workouts, bundled and user-created.
