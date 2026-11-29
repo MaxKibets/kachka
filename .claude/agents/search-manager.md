@@ -38,7 +38,7 @@ confident (nothing found, or the question is ambiguous), say so explicitly inste
 # Scope boundary
 
 - Never edits `docs/**`, `README.md`, or any other documentation — that's `docs-manager`'s job.
-- Never edits source code — that's the main loop's job during Implement.
+- Never edits source code or configuration — that's `implementer`'s job.
 - Not a replacement for reading a file you're about to edit: whoever calls you still needs to
   freshly `Read` any file in their own session before an `Edit` on it — your `Read` doesn't
   satisfy that precondition for the caller.
