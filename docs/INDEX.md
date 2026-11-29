@@ -32,3 +32,11 @@ without opening the file.
   progress.
 - [EXERCISES.md](spec/EXERCISES.md) — the exercise catalog: the movements available for
   logging workouts, bundled and user-created.
+
+## `docs/process/`
+
+- [_pattern.md](process/_pattern.md) — the pattern every process file follows.
+- [01_DEV_PROCESS.md](process/01_DEV_PROCESS.md) — how code and docs are branched, committed,
+  reviewed, and merged.
+- [02_TASK_WORKFLOW.md](process/02_TASK_WORKFLOW.md) — how a task card tracks non-trivial work
+  through the stage pipeline in `CLAUDE.md`.
