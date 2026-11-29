@@ -1,0 +1,147 @@
+# Tech Stack
+
+Purpose: the v1 technology choices — project setup, storage, state, libraries, testing — and
+the NFR baseline they rest on.
+
+| § | Topic | Decision |
+|---|---|---|
+| 01 | [NFR baseline](#01-nfr-baseline) | Local-only v1 (no backend, no accounts); iOS 17+ / Android 10+; Windows-only dev; minimal accessibility; no Apple Health / Health Connect. |
+| 02 | [Framework and build](#02-framework-and-build) | Expo SDK with dev builds and Continuous Native Generation; no Expo Go dependency. |
+| 03 | [Language](#03-language) | TypeScript, `strict`. |
+| 04 | [Storage and data model](#04-storage-and-data-model) | `expo-sqlite` + Drizzle ORM, typed schema, bundled forward-only migrations, sync-ready fields from day one. |
+| 05 | [State management](#05-state-management) | Zustand for ephemeral/session state only; persistent data lives in SQLite. |
+| 06 | [Navigation and UI libraries](#06-navigation-and-ui-libraries) | Expo Router on React Navigation; Reanimated + Gesture Handler; `@shopify/flash-list` for long lists. |
+| 07 | [Internationalization](#07-internationalization) | `i18next` + `react-i18next` + `expo-localization`; English and Ukrainian at launch. |
+| 08 | [Native modules](#08-native-modules) | `expo-haptics`, `expo-audio`, `expo-sharing`, `expo-document-picker`, `expo-file-system`, `expo-font`, `react-native-svg`, `expo-crypto`. |
+| 09 | [Crash reporting and privacy](#09-crash-reporting-and-privacy) | `@sentry/react-native`, opt-in, initialized only after consent; the only data leaving the device in v1. |
+| 10 | [Testing and runtime verification](#10-testing-and-runtime-verification) | Jest (`jest-expo`) + React Native Testing Library; Maestro flows on the Android emulator locally, EAS Workflows for iOS. |
+| 11 | [Lint, format and typecheck](#11-lint-format-and-typecheck) | Biome; `tsc --noEmit`. |
+| 12 | [Package manager](#12-package-manager) | pnpm. |
+| 13 | [CI/CD](#13-cicd) | GitHub Actions on PRs; EAS Build + EAS Submit for store builds. |
+| 14 | [Deferred to v2](#14-deferred-to-v2) | Server backend and accounts with SQLite sync; full accessibility (font scaling, contrast, touch targets). |
+
+## 01. NFR baseline
+
+**Decision:** v1 is local-only — no backend, no user accounts. Minimum OS is iOS 17+ and
+Android 10+ (API 29), above the Expo/React Native default floor. Accessibility support is
+minimal: screen-reader labels on interactive elements only; font scaling, contrast, and
+touch-target rules are deferred (§14). Apple Health and Health Connect are not in v1.
+
+Development runs on Windows, with no Mac in the toolchain: iOS builds go through EAS Build in
+the cloud and are tested on a physical iPhone; local runtime checks run on an Android emulator or
+device.
+
+**Why:** v2 is planned to add a server backend and user accounts, so the v1 data model stays
+sync-ready from day one (§04) even though no account or sync code ships in v1.
+
+## 02. Framework and build
+
+**Decision:** Expo SDK, using dev builds and Continuous Native Generation (CNG): `ios/` and
+`android/` are generated, not committed. Native libraries are added through Expo config
+plugins. No Expo Go dependency.
+
+## 03. Language
+
+**Decision:** TypeScript, `strict`.
+
+**Why:** Already implied by `docs/DESIGN.md`'s component contracts, which ship as `.d.ts`
+files.
+
+## 04. Storage and data model
+
+**Decision:** `expo-sqlite` + Drizzle ORM. A typed TypeScript schema; `drizzle-kit` generates
+SQL migrations, bundled with the app and applied on launch, forward-only. Live queries drive the
+UI.
+
+The schema follows a relational shape: Set → Exercise by stable `exerciseId`; Workout → ordered
+entries, and Groups → Sets. Hot queries are catalog search/filter, latest sets per `exerciseId`
+(`prev` values, PR detection), and per-workout volume aggregation — volume is computed in the
+user's currently chosen unit (`docs/spec/FOUNDATIONS.md`).
+
+Every table holding user data (workouts, sets, custom exercises, and the like) carries
+sync-ready fields from day one: a client-generated UUID v4 id, `createdAt` / `updatedAt`, and a
+soft-delete `deletedAt`. Seed exercises keep their own stable catalog `id` instead
+(`docs/spec/EXERCISES.md §4`), not a client-generated UUID. `schemaVersion` is a single
+app-level value for the whole database/backup, not a per-table column. A logged weight is
+stored as entered, `{ value, unit }` (`docs/spec/FOUNDATIONS.md`). The bundled exercise catalog
+(`docs/EXERCISE_SOURCING.md`) — ~400-500 variant records (`docs/spec/EXERCISES.md §2`) — is
+searched in-memory with `fuse.js`, matching `name` and multilingual `aliases[]`; where those
+records physically live is not yet decided.
+
+**Why:** Chosen over `op-sqlite` (its extra speed isn't needed at this volume, and it isn't an
+Expo module) and WatermelonDB (maintenance and New Architecture concerns as of 2025-2026). The
+v2 sync path keeps SQLite local, synced to a server Postgres via PowerSync or an own protocol on
+`updatedAt` / `deletedAt`.
+
+## 05. State management
+
+**Decision:** Zustand, used only for ephemeral/session state — the active-set cursor, the rest
+timer's `endsAt`, open sheets — and as a mirror for settings. Persistent data lives in SQLite,
+not in stores.
+
+## 06. Navigation and UI libraries
+
+**Decision:** Expo Router (file-based, built on React Navigation). Tabs plus stack-flow screens;
+menus, confirmations, and the exercise picker are native sheets (`presentation: 'formSheet'`
+with detents) — the custom numpad is its own component, not a navigation sheet. Reanimated and
+Gesture Handler run at the versions bundled with the Expo SDK. Long lists (history, catalog) use
+`@shopify/flash-list`.
+
+Drag-reorder (builder, active workout) has no library picked yet: it's chosen in the first task
+that needs it, checked against the SDK's Reanimated version — as of November 2026 there was no
+reliable Reanimated 4 confirmation for `react-native-reorderable-list` or
+`react-native-draggable-flatlist`.
+
+## 07. Internationalization
+
+**Decision:** `i18next` + `react-i18next` + `expo-localization`. v1 ships English and Ukrainian,
+with the locale auto-detected; both are LTR (`docs/spec/TODAY.md`). The decimal separator
+follows the device region, not the UI language.
+
+## 08. Native modules
+
+**Decision:** `expo-haptics`, `expo-audio`, `expo-sharing`, `expo-document-picker`,
+`expo-file-system`, `expo-font` (Manrope), `react-native-svg` (locked by `docs/DESIGN.md`), and
+`expo-crypto` for UUID v4 generation.
+
+## 09. Crash reporting and privacy
+
+**Decision:** `@sentry/react-native`, added through its config plugin and initialized only
+after the user consents — the app tells the user what is sent and asks before any report leaves
+the device. No product analytics ships in v1; Sentry's opt-in crash/diagnostics data is the only
+data that leaves the device.
+
+The privacy label declares crash/diagnostics data, and a privacy policy URL is needed at
+release.
+
+## 10. Testing and runtime verification
+
+**Decision:** Jest with the `jest-expo` preset, plus React Native Testing Library, for unit and
+component tests. Maestro YAML flows cover runtime checks on the Android emulator locally, with
+EAS Workflows available to run the same flows on iOS in the cloud.
+
+## 11. Lint, format and typecheck
+
+**Decision:** Biome for lint and format. Typecheck via `tsc --noEmit`.
+
+**Why:** Biome over ESLint + Prettier — the owner's pick.
+
+## 12. Package manager
+
+**Decision:** pnpm.
+
+**Why:** The owner's pick over npm. If a React Native library breaks under pnpm's isolated
+layout, the scaffold task sets `node-linker=hoisted`.
+
+## 13. CI/CD
+
+**Decision:** GitHub Actions runs lint, typecheck, and tests on every PR. EAS Build and EAS
+Submit handle store builds and submission.
+
+## 14. Deferred to v2
+
+**Decision:** A server backend and user accounts, with the v1 SQLite data syncing to it (§04);
+account support brings the App Store account-deletion requirement. Accessibility: font scaling,
+contrast, and touch-target rules.
+
+Open items affecting this file are tracked in [docs/OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).

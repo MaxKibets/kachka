@@ -18,6 +18,7 @@ without opening the file.
 - [INDEX.md](INDEX.md) — this file; the documentation map itself.
 - [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) — live tracker of unresolved decisions, each
   pointing at the doc that covers the topic when one exists.
+- [TECH.md](TECH.md) — the v1 technology choices and the NFR baseline they rest on.
 - [DESIGN.md](DESIGN.md) — pointer to the visual system's external source of truth and
   the contract for how it crosses into spec and code.
 - [EXERCISE_SOURCING.md](EXERCISE_SOURCING.md) — where the seed exercise catalog's data comes
