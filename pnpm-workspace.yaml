@@ -1,0 +1,10 @@
+# Isolated layout breaks native Android builds on Windows: .pnpm store paths push CMake/Ninja
+# past the path limit and Ninja loops on "build.ninja still dirty".
+nodeLinker: hoisted
+
+allowBuilds:
+  # Ships prebuilt binaries as optional deps; the install script only compiles from source as a fallback.
+  "@parcel/watcher": false
+  # drizzle-kit's bundler; the platform binary arrives as an optional dep, the install script only
+  # validates it or downloads it when that dep is missing.
+  esbuild: false

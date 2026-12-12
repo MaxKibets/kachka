@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Kachka",
+    "slug": "kachka",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "kachka",
+    "ios": {
+      "bundleIdentifier": "app.kachka",
+      "deploymentTarget": "17.0"
+    },
+    "android": {
+      "package": "app.kachka",
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 29
+          }
+        }
+      ],
+      "expo-localization",
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

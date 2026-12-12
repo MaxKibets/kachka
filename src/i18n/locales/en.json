@@ -1,0 +1,17 @@
+{
+  "today": {
+    "title": "Today"
+  },
+  "history": {
+    "title": "History"
+  },
+  "profile": {
+    "title": "Profile"
+  },
+  "placeholder": {
+    "body": "Coming soon"
+  },
+  "storageError": {
+    "body": "Couldn't load your data. Restart the app to try again."
+  }
+}

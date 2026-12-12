@@ -1,0 +1,8 @@
+{
+  "path": ["src", "scripts"],
+  "format": ["javascript", "typescript", "jsx", "tsx"],
+  "gitignore": true,
+  "reporters": ["console"],
+  "exitCode": 1,
+  "failOnEmpty": true
+}
