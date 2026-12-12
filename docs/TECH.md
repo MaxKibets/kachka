@@ -6,7 +6,7 @@ the NFR baseline they rest on.
 | § | Topic | Decision |
 |---|---|---|
 | 01 | [NFR baseline](#01-nfr-baseline) | Local-only v1 (no backend, no accounts); iOS 17+ / Android 10+; Windows-only dev; minimal accessibility; no Apple Health / Health Connect. |
-| 02 | [Framework and build](#02-framework-and-build) | Expo SDK with dev builds and Continuous Native Generation; no Expo Go dependency. |
+| 02 | [Framework and build](#02-framework-and-build) | Expo SDK 58 (RN 0.88) with dev builds and Continuous Native Generation; no Expo Go dependency. |
 | 03 | [Language](#03-language) | TypeScript, `strict`. |
 | 04 | [Storage and data model](#04-storage-and-data-model) | `expo-sqlite` + Drizzle ORM, typed schema, bundled forward-only migrations, sync-ready fields from day one. |
 | 05 | [State management](#05-state-management) | Zustand for ephemeral/session state only; persistent data lives in SQLite. |
@@ -15,7 +15,7 @@ the NFR baseline they rest on.
 | 08 | [Native modules](#08-native-modules) | `expo-haptics`, `expo-audio`, `expo-sharing`, `expo-document-picker`, `expo-file-system`, `expo-font`, `react-native-svg`, `expo-crypto`. |
 | 09 | [Crash reporting and privacy](#09-crash-reporting-and-privacy) | `@sentry/react-native`, opt-in, initialized only after consent; the only data leaving the device in v1. |
 | 10 | [Testing and runtime verification](#10-testing-and-runtime-verification) | Jest (`jest-expo`) + React Native Testing Library; Maestro flows on the Android emulator locally, EAS Workflows for iOS. |
-| 11 | [Lint, format and typecheck](#11-lint-format-and-typecheck) | Biome; `tsc --noEmit`. |
+| 11 | [Lint, format and typecheck](#11-lint-format-and-typecheck) | Biome; `tsc --noEmit`; duplication via jscpd. |
 | 12 | [Package manager](#12-package-manager) | pnpm. |
 | 13 | [CI/CD](#13-cicd) | GitHub Actions on PRs; EAS Build + EAS Submit for store builds. |
 | 14 | [Deferred to v2](#14-deferred-to-v2) | Server backend and accounts with SQLite sync; full accessibility (font scaling, contrast, touch targets). |
@@ -36,9 +36,15 @@ sync-ready from day one (§04) even though no account or sync code ships in v1.
 
 ## 02. Framework and build
 
-**Decision:** Expo SDK, using dev builds and Continuous Native Generation (CNG): `ios/` and
-`android/` are generated, not committed. Native libraries are added through Expo config
-plugins. No Expo Go dependency.
+**Decision:** Expo SDK 58 (React Native 0.88, React 19.3), using dev builds (`expo-dev-client`)
+and Continuous Native Generation (CNG): `ios/` and `android/` are generated, not committed.
+Native libraries are added through Expo config plugins. No Expo Go dependency.
+
+App identity, set in `app.json`: display name `Kachka`, slug and URL scheme `kachka`, iOS bundle
+identifier and Android `package`/`applicationId` `app.kachka`. The minimum OS floor (§01) is
+enforced there too: iOS 17.0 through the built-in `expo.ios.deploymentTarget` (the
+`expo-build-properties` iOS option is deprecated since SDK 56); Android `minSdkVersion` 29
+through `expo-build-properties`.
 
 ## 03. Language
 
@@ -67,6 +73,17 @@ stored as entered, `{ value, unit }` (`docs/spec/FOUNDATIONS.md`). The bundled e
 (`docs/EXERCISE_SOURCING.md`) — ~400-500 variant records (`docs/spec/EXERCISES.md §2`) — is
 searched in-memory with `fuse.js`, matching `name` and multilingual `aliases[]`; where those
 records physically live is not yet decided.
+
+The schema module (`src/db/schema.ts`) and the generated migration bundle (`drizzle/`, written
+by `pnpm db:generate` → `drizzle-kit generate`) are both committed; the Drizzle client and the
+startup migration hook live in `src/db/index.ts`. `.sql` migrations are inlined as strings via
+`babel-plugin-inline-import` (`babel.config.js`) for Metro and Jest alike. A migration file must
+hold at least one executable statement — an empty file throws in drizzle's migration reader, and
+a comment-only file hits `SQLITE_MISUSE` in `expo-sqlite` — so a migration with no DDL (the v1
+baseline) is written as `SELECT 1 WHERE 0;`, a query that returns no rows.
+
+On app start, the root layout renders nothing while migrations are pending, the
+`StorageErrorScreen` on failure (also logged via `console.error`), and the app once they succeed.
 
 **Why:** Chosen over `op-sqlite` (its extra speed isn't needed at this volume, and it isn't an
 Expo module) and WatermelonDB (maintenance and New Architecture concerns as of 2025-2026). The
@@ -98,6 +115,11 @@ reliable Reanimated 4 confirmation for `react-native-reorderable-list` or
 with the locale auto-detected; both are LTR (`docs/spec/TODAY.md`). The decimal separator
 follows the device region, not the UI language.
 
+Keys are dot-namespaced per screen (`screen.key`, e.g. `today.title`) and typed through
+i18next's `CustomTypeOptions`, so a wrong key fails `tsc`; the `uk` resource must match the
+`en` shape exactly. Locale detection takes the first device-preferred language the app ships,
+falling back to `en`.
+
 ## 08. Native modules
 
 **Decision:** `expo-haptics`, `expo-audio`, `expo-sharing`, `expo-document-picker`,
@@ -120,23 +142,39 @@ release.
 component tests. Maestro YAML flows cover runtime checks on the Android emulator locally, with
 EAS Workflows available to run the same flows on iOS in the cloud.
 
+Tests live under `src/__tests__/`, never under `src/app/` — Expo Router treats every file there
+as a route. Interactive elements carry a stable `testID`, consumed by both RNTL and Maestro:
+`<screen>-screen` for screen roots, `tab-<screen>` for tab buttons. Maestro flows are committed
+under `.maestro/`.
+
 ## 11. Lint, format and typecheck
 
-**Decision:** Biome for lint and format. Typecheck via `tsc --noEmit`.
+**Decision:** Biome for lint and format. Typecheck via `tsc --noEmit`. Duplication is checked by
+jscpd.
+
+Biome's `files.includes` excludes Markdown, `.claude/`, `draft_docs/`, and the generated
+`drizzle/` output; it also formats YAML. jscpd scans explicit paths (`src`, `scripts`) with
+`failOnEmpty` rather than an `ignore` glob — an `ignore` on `.claude` would match the absolute
+worktree path and silently empty the scan.
 
 **Why:** Biome over ESLint + Prettier — the owner's pick.
 
 ## 12. Package manager
 
-**Decision:** pnpm.
+**Decision:** pnpm 11, pinned via `packageManager` in `package.json`. Node 26 LTS, pinned in
+`.nvmrc` and `engines.node`.
 
-**Why:** The owner's pick over npm. If a React Native library breaks under pnpm's isolated
-layout, the scaffold task sets `node-linker=hoisted`.
+**Why:** pnpm over npm is the owner's pick. `nodeLinker: hoisted` (`pnpm-workspace.yaml`)
+replaces the default isolated layout: on Windows, the isolated layout's
+`.pnpm/<pkg>@<ver>_<hash>/node_modules/<pkg>` paths pushed `react-native-screens` /
+`react-native-worklets` CMake output past the path limit, and Ninja looped on "build.ninja still
+dirty".
 
 ## 13. CI/CD
 
-**Decision:** GitHub Actions runs lint, typecheck, and tests on every PR. EAS Build and EAS
-Submit handle store builds and submission.
+**Decision:** GitHub Actions (`.github/workflows/ci.yml`) runs lint, typecheck, duplication, and
+tests on every pull request into `main`. EAS Build and EAS Submit handle store builds and
+submission. Maestro runs locally only, on the Android emulator — not part of CI.
 
 ## 14. Deferred to v2
 

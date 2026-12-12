@@ -41,3 +41,5 @@ without opening the file.
   reviewed, and merged.
 - [02_TASK_WORKFLOW.md](process/02_TASK_WORKFLOW.md) — how a task card tracks non-trivial work
   through the stage pipeline in `CLAUDE.md`.
+- [03_VERIFICATION.md](process/03_VERIFICATION.md) — the gates and runtime-check recipe that
+  verify a change.
