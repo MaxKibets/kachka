@@ -77,7 +77,7 @@ architecturally heavy tasks.
 | Spec intake | Card created; `Goal` and `Out of scope` filled; open questions resolved. |
 | Plan | `Reuse` filled from one `search-manager` query (what to reuse as is, what to lift first); lifts become the first Plan checkboxes; the rest of the Plan written. |
 | Implement | All Plan checkboxes done; every extraction candidate the `implementer` reported carries a verdict — lift now (a new dispatch) or deliberate duplication recorded as a `Decisions` line. For a docs-only task: `docs-manager` has written the change and the owner has approved the assembled result. |
-| Test & verify | The full test suite is green and the change is checked against its acceptance criteria; n/a for a change with no runtime surface (docs-only, config-only). |
+| Test & verify | The full test suite is green; for a change with a runtime surface, the `verifier` subagent has reported pass per acceptance criterion (`03_VERIFICATION.md`); n/a for a change with no runtime surface (docs-only, config-only). |
 | Review | `engineering:code-review` run, plus a `search-manager` reuse sweep handed the branch's changed file list (skipped when the branch changes under ~50 lines of code and adds no new source file); no unaddressed findings; findings go to `implementer` or to a main-loop direct edit under the `CLAUDE.md` threshold — never to `--fix` or `/simplify`, which edit code outside both. n/a for a docs-only branch. |
 | Docs sync | `docs-manager` was dispatched with the branch's changed file list and the card's `Decisions`; stale docs updated, or none affected. |
 | PR | Opened through the `ship-pr` skill; card deleted from the branch. |

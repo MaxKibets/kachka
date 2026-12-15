@@ -1,0 +1,46 @@
+# Cold launch of the Android dev build, then every tab.
+# Needs: emulator booted, dev build installed, Metro serving on the host's port METRO_PORT
+# (default 8081). Metro on another port: maestro test -e METRO_PORT=8082 .maestro/smoke.yaml
+# Launch URL: Expo's automation form; 10.0.2.2 is the emulator's alias for the host, and the
+# __expo_disable_* params keep the dev menu, its onboarding and the Tools button off screen.
+appId: app.kachka
+name: Smoke - launch and tabs
+tags:
+  - smoke
+env:
+  METRO_PORT: ${METRO_PORT || "8081"}
+---
+# Fresh data on every run, so the migrations run against an empty database.
+- clearState
+# clearState revokes this, and on API 37+ its prompt blocks the debug build's bundle load.
+# Granting it skips the (UI-language-dependent) dialog; below API 37 the grant is a no-op.
+- setPermissions:
+    permissions:
+      android.permission.ACCESS_LOCAL_NETWORK: allow
+- openLink: "exp+kachka://?__expo_url=http%3A%2F%2F10.0.2.2%3A${METRO_PORT}&__expo_disable_onboarding=1&__expo_disable_fab=1&__expo_disable_auto_launch=1"
+# The first bundle from a cold Metro cache can take minutes.
+- extendedWaitUntil:
+    visible:
+      id: today-screen
+    timeout: 180000
+- assertNotVisible:
+    id: storage-error-screen
+# No untranslated i18n key (`screen.key` shape) on screen, in any UI language.
+- assertNotVisible:
+    text: "[a-zA-Z][a-zA-Z0-9]*([.][a-zA-Z][a-zA-Z0-9]*)+"
+- tapOn:
+    id: tab-history
+- assertVisible:
+    id: history-screen
+- assertNotVisible:
+    text: "[a-zA-Z][a-zA-Z0-9]*([.][a-zA-Z][a-zA-Z0-9]*)+"
+- tapOn:
+    id: tab-profile
+- assertVisible:
+    id: profile-screen
+- assertNotVisible:
+    text: "[a-zA-Z][a-zA-Z0-9]*([.][a-zA-Z][a-zA-Z0-9]*)+"
+- tapOn:
+    id: tab-today
+- assertVisible:
+    id: today-screen
