@@ -1,48 +1,58 @@
 # Design System
 
 The visual system (colors, type, spacing, motion, components) lives outside this repo, in the
-claude.ai/design project **"Kachka Design System"** (projectId
-`85018260-893e-4648-b4f0-72cb209ac0c7`). Repo docs never duplicate its content — this file
-is the pointer and the contract, not a copy.
+claude.ai artifact **"Kachka"** (`https://claude.ai/artifact/UzeoE1ecg8LPAYCRwsGR1e`, slug
+`e2b36e92-5d26-44d9-9f7f-9de75363d33d`), namespace `Kachka`. Repo docs never duplicate its
+content — this file is the pointer and the contract, not a copy.
 
-Screen-composition mockups — full flows assembled from that library's components, one file per
-zone (e.g. `Today Screen.dc.html`) — live in a separate claude.ai/design project, **"Kachka"**
-(projectId `1cfe4dee-5f88-4c06-85da-827b01a89826`), which imports the design system project's
-components. Zone files cite screen states, copy, and layout from there; the naming contract
-below still refers to the component library project.
+Screen mockups — every zone's screens, sheets and dialogs, composed from that system — live in
+the claude.ai Design canvas **"Kachka: екрани"**
+(`https://claude.ai/artifact/FC2S7aGvXiBcmQWaHiBVJs`, slug
+`72ea017d-7315-42b2-88f9-9f8c5cd904dc`): one page per zone plus a light-theme page, Ukrainian
+copy only. Both artifacts are private to the owner's account. Artifacts titled "... OLD" are the
+previous generation and are not a source.
 
 ## Division of authority
 
 - **Behavior** — `docs/spec/` wins: flows, screen structure, rules.
-- **Visuals** — the design project wins: tokens, component look and feel, motion.
+- **Visuals** — the design system wins: tokens, component look and feel, motion.
+- A zone with no spec file yet takes its screen structure and states from the canvas, until that
+  zone's spec file is written — then the spec file wins.
 
 ## Naming contract
 
-Spec files reference design components by their canonical name (e.g. `ExerciseCard`,
-`SetTable`). Future React Native code implements components 1:1 under the same name —
-`ExerciseCard.tsx` implements `ExerciseCard`. The live component inventory is the design
-project itself; browse it on claude.ai/design or via DesignSync `list_files`. No inventory
-copy is maintained in this repo.
+The system holds only components used in two or more places; those are implemented 1:1 under
+the same name (`Button` implements `Button`). A part that lives on a single screen — a set
+table, an exercise card, a rest bar, the number pad, `TodayWorkoutCard` — is not in the system:
+it's composed from system components, and its name comes from its zone's spec file. No component
+inventory is maintained in this repo; the system artifact is the live inventory.
 
 ## What crosses into the repo at implementation time
 
 One-way, design → code:
 
-- `tokens/*.css` translate into the RN theme, keeping names 1:1 (`--color-accent` →
-  `colors.accent`).
-- `assets/icons/*.svg` are consumed directly via `react-native-svg`.
-- Each component's `.d.ts` + `.prompt.md` are the props/behavior contract for its RN
-  implementation.
+- `tokens.json` → the RN theme, keeping names 1:1; `px` values become `dp`.
+- `index.d.ts` plus each component's own README → the props and behavior contract for its RN
+  implementation; `onClick` becomes `onPress`.
+- Icon paths from `ICONS` in `bundle.js` → one `Icon` component on `react-native-svg` — no SVG
+  asset files.
+- Manrope, weights 500/700/800, as font files.
 
-The design project's `.jsx` is web-preview code only and is never copied into the app.
+`bundle.js` and `bundle.css` are the web preview and are never copied into the app.
 
 ## Drift rules
 
 - A design change that affects behavior → reconcile the affected `docs/spec/` zone file(s).
 - A spec need with no matching design component → add a row to `docs/OPEN_QUESTIONS.md`, or
-  design the component in the design project first.
+  design the component in the system first.
+- A component moves from screen-specific to the system only once a second place needs it.
 
 ## Sync mechanism
 
-Authoring stays in claude.ai/design. Claude Code sessions read the project via the DesignSync
-tool (`list_projects` / `list_files` / `get_file`) — read-only from the repo's side.
+Authoring stays in the claude.ai artifacts. Claude Code sessions read both through the
+claude-artifacts tools (`list_files` / `read_file`, by slug) — read-only from the repo's side.
+Each artifact keeps its content as files under `project/`: `project/README.md` (usage rules),
+`project/tokens.json`, `project/components/index.d.ts` (props), each
+`project/components/<Name>/README.md` (rules per component), and `project/components/bundle.js`
+/ `bundle.css` (the web preview). The canvas also holds an installed copy of the system under
+`project/ds/kachka/` — that copy is not where the system is edited; the system artifact is.

@@ -2,7 +2,7 @@
 
 > Scope: app-wide settings and shared entities that don't belong to a single screen zone —
 > currently the weight-unit setting and the logged-set value shape. Map: docs/INDEX.md.
-> Behavior only; the visual system is maintained in the Claude Design project.
+> Behavior only; for the visual system see docs/DESIGN.md.
 
 ## 1. Overview
 

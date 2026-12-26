@@ -18,14 +18,16 @@ the NFR baseline they rest on.
 | 11 | [Lint, format and typecheck](#11-lint-format-and-typecheck) | Biome; `tsc --noEmit`; duplication via jscpd. |
 | 12 | [Package manager](#12-package-manager) | pnpm. |
 | 13 | [CI/CD](#13-cicd) | GitHub Actions on PRs; EAS Build + EAS Submit for store builds. |
-| 14 | [Deferred to v2](#14-deferred-to-v2) | Server backend and accounts with SQLite sync; full accessibility (font scaling, contrast, touch targets). |
+| 14 | [Deferred to v2](#14-deferred-to-v2) | Server backend and accounts with SQLite sync; font scaling (the design system's colors and control sizes already meet contrast and touch-target rules). |
 
 ## 01. NFR baseline
 
 **Decision:** v1 is local-only — no backend, no user accounts. Minimum OS is iOS 17+ and
 Android 10+ (API 29), above the Expo/React Native default floor. Accessibility support is
-minimal: screen-reader labels on interactive elements only; font scaling, contrast, and
-touch-target rules are deferred (§14). Apple Health and Health Connect are not in v1.
+minimal: screen-reader labels on interactive elements only. The design system's (`docs/DESIGN.md`)
+colors and control sizes already meet 4.5:1 contrast and 44px touch targets in both themes, but
+v1 adds no runtime check of that; font scaling stays deferred (§14). Apple Health and Health
+Connect are not in v1.
 
 Development runs on Windows, with no Mac in the toolchain: iOS builds go through EAS Build in
 the cloud and are tested on a physical iPhone; local runtime checks run on an Android emulator or
@@ -99,8 +101,9 @@ not in stores.
 ## 06. Navigation and UI libraries
 
 **Decision:** Expo Router (file-based, built on React Navigation). Tabs plus stack-flow screens;
-menus, confirmations, and the exercise picker are native sheets (`presentation: 'formSheet'`
-with detents) — the custom numpad is its own component, not a navigation sheet. Reanimated and
+menus and the exercise picker are native sheets (`presentation: 'formSheet'` with detents);
+confirmations use the design system's modal `Dialog` component (`docs/spec/TODAY.md` §3), not a
+native sheet. The custom numpad is its own component, not a navigation sheet. Reanimated and
 Gesture Handler run at the versions bundled with the Expo SDK. Long lists (history, catalog) use
 `@shopify/flash-list`.
 
@@ -123,15 +126,16 @@ falling back to `en`.
 ## 08. Native modules
 
 **Decision:** `expo-haptics`, `expo-audio`, `expo-sharing`, `expo-document-picker`,
-`expo-file-system`, `expo-font` (Manrope), `react-native-svg` (locked by `docs/DESIGN.md`), and
-`expo-crypto` for UUID v4 generation.
+`expo-file-system`, `expo-font` (Manrope, weights 500/700/800), `react-native-svg` (locked by
+`docs/DESIGN.md`), and `expo-crypto` for UUID v4 generation.
 
 ## 09. Crash reporting and privacy
 
 **Decision:** `@sentry/react-native`, added through its config plugin and initialized only
-after the user consents — the app tells the user what is sent and asks before any report leaves
-the device. No product analytics ships in v1; Sentry's opt-in crash/diagnostics data is the only
-data that leaves the device.
+after the user consents. Consent is a "Crash reports" switch in Profile, off by default, whose
+text states what is sent (technical crash data, no workouts or notes); there is no consent
+prompt anywhere else. No product analytics ships in v1; Sentry's opt-in crash/diagnostics data
+is the only data that leaves the device.
 
 The privacy label declares crash/diagnostics data, and a privacy policy URL is needed at
 release.
@@ -179,7 +183,8 @@ submission. Maestro runs locally only, on the Android emulator — not part of C
 ## 14. Deferred to v2
 
 **Decision:** A server backend and user accounts, with the v1 SQLite data syncing to it (§04);
-account support brings the App Store account-deletion requirement. Accessibility: font scaling,
-contrast, and touch-target rules.
+account support brings the App Store account-deletion requirement. Accessibility: font scaling.
+Contrast and touch-target rules are not on this list — the design system already meets them
+(§01) — only a runtime check for either is deferred.
 
 Open items affecting this file are tracked in [docs/OPEN_QUESTIONS.md](OPEN_QUESTIONS.md).
