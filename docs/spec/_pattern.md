@@ -17,7 +17,7 @@ itself is the exception to that rule.
 # <Zone title>
 
 > Scope: <one line — what this zone covers>. Map: docs/INDEX.md.
-> Behavior only; for the visual system see docs/DESIGN.md.
+> Behavior only; the visual system is maintained in the Claude Design project.
 
 ## 1. Overview
 
