@@ -2,7 +2,7 @@
 
 > Scope: the exercise catalog — the Exercise entity, the seed catalog, custom exercises,
 > search, and collision handling. Map: docs/INDEX.md.
-> Behavior only; for the visual system see docs/DESIGN.md.
+> Behavior only; the visual system is maintained in the Claude Design project.
 
 ## 1. Overview
 
@@ -168,10 +168,8 @@ forbidding deletion entirely is safe but frustrating.
 Archive state is per-user data, stored apart from the seed records themselves — the seed ships
 read-only with the app, so a user's archive list layers on top of it rather than modifying it.
 
-Archived exercises live behind an "Archived" filter in the exercise database (opened from
-Profile), and each row there has "Restore". Archiving is an action in an exercise's details
-there and, for a custom exercise, also in its edit form. The picker's search offers restore as
-§7 says.
+Where the archived-exercises list lives and how restore is reached is a UI question with no
+owning zone file yet (tracked in docs/OPEN_QUESTIONS.md).
 
 ## 10. Seed lifecycle across versions
 
